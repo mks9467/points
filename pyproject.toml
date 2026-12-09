@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qrsearch"
+version = "0.1.0"
+description = "Index Qatar Airways Privilege Club (Avios) saver award availability across whole route networks"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["playwright>=1.45"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+qrsearch = "qrsearch.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["qrsearch*"]
+
+[tool.setuptools.package-data]
+qrsearch = ["config.example.toml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

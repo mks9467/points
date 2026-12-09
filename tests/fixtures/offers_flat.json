@@ -1,0 +1,45 @@
+{
+  "results": [
+    {
+      "id": "r1",
+      "segments": [
+        {"carrier": "QR", "number": "702", "from": "JFK", "to": "DOH",
+         "departureTime": "2027-03-15T10:40:00", "arrivalTime": "2027-03-16T06:40:00", "equipment": "388"}
+      ],
+      "brandName": "Business Saver",
+      "points": 70000,
+      "taxes": 150.2,
+      "currency": "USD",
+      "seats": 2
+    },
+    {
+      "id": "r2",
+      "segments": [
+        {"carrier": "QR", "number": "702", "from": "JFK", "to": "DOH",
+         "departureTime": "2027-03-15T10:40:00", "arrivalTime": "2027-03-16T06:40:00"}
+      ],
+      "brandName": "Business Flexi",
+      "points": 140000,
+      "taxes": 150.2,
+      "currency": "USD"
+    },
+    {
+      "id": "r3",
+      "segments": [
+        {"carrier": "QR", "number": "704", "from": "JFK", "to": "DOH",
+         "departureTime": "2027-03-15T21:05:00", "arrivalTime": "2027-03-16T17:00:00"}
+      ],
+      "cabin": "J",
+      "points": 70000
+    },
+    {
+      "id": "r4",
+      "segments": [
+        {"carrier": "QR", "number": "704", "from": "JFK", "to": "DOH",
+         "departureTime": "2027-03-15T21:05:00", "arrivalTime": "2027-03-16T17:00:00"}
+      ],
+      "cabin": "J",
+      "points": 140000
+    }
+  ]
+}

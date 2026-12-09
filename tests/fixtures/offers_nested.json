@@ -1,0 +1,87 @@
+{
+  "searchId": "4d0f7d5e-3c1a-4e7b-9a52-0d0cbe5f1a11",
+  "member": {"aviosBalance": 250000, "tier": "Gold"},
+  "currency": "USD",
+  "flightOffers": [
+    {
+      "offerId": "o1",
+      "itinerary": {
+        "origin": "JFK",
+        "destination": "BKK",
+        "departureDateTime": "2027-03-15T21:05:00",
+        "arrivalDateTime": "2027-03-17T06:15:00",
+        "segments": [
+          {
+            "segmentId": "s1",
+            "flightNumber": "QR704",
+            "origin": {"code": "JFK", "name": "New York JFK"},
+            "destination": {"code": "DOH", "name": "Doha"},
+            "departureDateTime": "2027-03-15T21:05:00",
+            "arrivalDateTime": "2027-03-16T17:00:00",
+            "aircraft": {"code": "77W", "name": "Boeing 777-300ER"},
+            "duration": "PT12H55M"
+          },
+          {
+            "segmentId": "s2",
+            "flightNumber": "QR830",
+            "origin": {"code": "DOH", "name": "Doha"},
+            "destination": {"code": "BKK", "name": "Bangkok"},
+            "departureDateTime": "2027-03-16T19:35:00",
+            "arrivalDateTime": "2027-03-17T06:15:00",
+            "aircraft": {"code": "359"},
+            "duration": "PT6H40M"
+          }
+        ]
+      },
+      "cabins": [
+        {
+          "cabinClass": "ECONOMY",
+          "fares": [
+            {"fareType": "OFF_PEAK", "price": {"avios": 45000, "taxes": {"amount": 286.5, "currency": "USD"}}, "seatsAvailable": 9},
+            {"fareType": "FLEXI", "price": {"avios": 90000, "taxes": {"amount": 286.5, "currency": "USD"}}, "seatsAvailable": 9}
+          ]
+        },
+        {
+          "cabinClass": "BUSINESS",
+          "fares": [
+            {"fareType": "FLEXI", "price": {"avios": 180000, "taxes": {"amount": 286.5, "currency": "USD"}}, "seatsAvailable": 4}
+          ]
+        }
+      ]
+    },
+    {
+      "offerId": "o2",
+      "itinerary": {
+        "origin": "JFK",
+        "destination": "BKK",
+        "segments": [
+          {
+            "segmentId": "s3",
+            "flightNumber": "QR702",
+            "origin": {"code": "JFK"},
+            "destination": {"code": "DOH"},
+            "departureDateTime": "2027-03-15T10:40:00",
+            "arrivalDateTime": "2027-03-16T06:40:00"
+          },
+          {
+            "segmentId": "s4",
+            "flightNumber": "QR832",
+            "origin": {"code": "DOH"},
+            "destination": {"code": "BKK"},
+            "departureDateTime": "2027-03-16T08:10:00",
+            "arrivalDateTime": "2027-03-16T18:50:00"
+          }
+        ]
+      },
+      "cabins": [
+        {
+          "cabinClass": "BUSINESS",
+          "fares": [
+            {"fareType": "PEAK", "price": {"avios": 108000, "taxes": {"amount": 286.5, "currency": "USD"}}, "seatsAvailable": 1},
+            {"fareType": "OFF_PEAK", "soldOut": true, "price": {"avios": 90000}}
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,152 @@
+{
+  "data": {
+    "airBoundGroups": [
+      {
+        "boundDetails": {
+          "originLocationCode": "JFK",
+          "destinationLocationCode": "BKK",
+          "duration": 78600,
+          "segments": [
+            {"flightId": "SEG-QR704-JFKDOH-2027-03-15-2105"},
+            {"flightId": "SEG-QR830-DOHBKK-2027-03-16-1935"}
+          ]
+        },
+        "airBounds": [
+          {
+            "airBoundId": "AB-1",
+            "fareFamilyCode": "BUSOFFPEAK",
+            "availabilityDetails": [
+              {"flightId": "SEG-QR704-JFKDOH-2027-03-15-2105", "cabin": "business", "bookingClass": "I", "statusCode": "OK", "quota": 2},
+              {"flightId": "SEG-QR830-DOHBKK-2027-03-16-1935", "cabin": "business", "bookingClass": "I", "statusCode": "OK", "quota": 4}
+            ],
+            "prices": {
+              "unitPrices": [{"travelerIds": ["ADT-1"], "milesConversion": {"convertedMiles": {"base": 90000, "total": 90000}}}],
+              "totalPrices": [{"base": 0, "total": 28650, "totalTaxes": 28650, "currencyCode": "USD"}],
+              "milesConversion": {
+                "convertedMiles": {"base": 90000, "total": 90000, "totalTaxes": 0},
+                "remainingNonConverted": {"total": 28650, "totalTaxes": 28650, "currencyCode": "USD"}
+              }
+            }
+          },
+          {
+            "airBoundId": "AB-2",
+            "fareFamilyCode": "BUSFLEXI",
+            "availabilityDetails": [
+              {"flightId": "SEG-QR704-JFKDOH-2027-03-15-2105", "cabin": "business", "bookingClass": "I", "quota": 9},
+              {"flightId": "SEG-QR830-DOHBKK-2027-03-16-1935", "cabin": "business", "bookingClass": "I", "quota": 9}
+            ],
+            "prices": {
+              "totalPrices": [{"base": 0, "total": 28650, "totalTaxes": 28650, "currencyCode": "USD"}],
+              "milesConversion": {
+                "convertedMiles": {"base": 180000, "total": 180000},
+                "remainingNonConverted": {"total": 28650, "currencyCode": "USD"}
+              }
+            }
+          },
+          {
+            "airBoundId": "AB-3",
+            "fareFamilyCode": "ECOOFFPEAK",
+            "availabilityDetails": [
+              {"flightId": "SEG-QR704-JFKDOH-2027-03-15-2105", "cabin": "eco", "bookingClass": "X", "quota": 9},
+              {"flightId": "SEG-QR830-DOHBKK-2027-03-16-1935", "cabin": "eco", "bookingClass": "X", "quota": 7}
+            ],
+            "prices": {
+              "totalPrices": [{"base": 0, "total": 21480, "totalTaxes": 21480, "currencyCode": "USD"}],
+              "milesConversion": {
+                "convertedMiles": {"base": 45000, "total": 45000},
+                "remainingNonConverted": {"total": 21480, "currencyCode": "USD"}
+              }
+            }
+          }
+        ]
+      },
+      {
+        "boundDetails": {
+          "originLocationCode": "JFK",
+          "destinationLocationCode": "BKK",
+          "segments": [
+            {"flightId": "SEG-QR702-JFKDOH-2027-03-15-1040"},
+            {"flightId": "SEG-QR832-DOHBKK-2027-03-16-0810"}
+          ]
+        },
+        "airBounds": [
+          {
+            "airBoundId": "AB-4",
+            "fareFamilyCode": "MIXOFFPEAK",
+            "availabilityDetails": [
+              {"flightId": "SEG-QR702-JFKDOH-2027-03-15-1040", "cabin": "business", "quota": 1},
+              {"flightId": "SEG-QR832-DOHBKK-2027-03-16-0810", "cabin": "eco", "quota": 9}
+            ],
+            "prices": {
+              "milesConversion": {
+                "convertedMiles": {"base": 80000},
+                "remainingNonConverted": {"total": 25010, "currencyCode": "USD"}
+              }
+            }
+          },
+          {
+            "airBoundId": "AB-5",
+            "fareFamilyCode": "ECOPEAK",
+            "isSoldOut": false,
+            "availabilityDetails": [
+              {"flightId": "SEG-QR702-JFKDOH-2027-03-15-1040", "cabin": "eco", "quota": 3},
+              {"flightId": "SEG-QR832-DOHBKK-2027-03-16-0810", "cabin": "eco", "quota": 3}
+            ],
+            "prices": {"milesConversion": {"convertedMiles": {"base": 54000}, "remainingNonConverted": {"total": 21480, "currencyCode": "USD"}}}
+          },
+          {
+            "airBoundId": "AB-6",
+            "fareFamilyCode": "BUSOFFPEAK",
+            "isSoldOut": true,
+            "availabilityDetails": [
+              {"flightId": "SEG-QR702-JFKDOH-2027-03-15-1040", "cabin": "business", "quota": 0},
+              {"flightId": "SEG-QR832-DOHBKK-2027-03-16-0810", "cabin": "business", "quota": 0}
+            ],
+            "prices": {"milesConversion": {"convertedMiles": {"base": 90000}}}
+          }
+        ]
+      }
+    ]
+  },
+  "dictionaries": {
+    "flight": {
+      "SEG-QR704-JFKDOH-2027-03-15-2105": {
+        "marketingAirlineCode": "QR", "marketingFlightNumber": "704", "operatingAirlineCode": "QR",
+        "departure": {"locationCode": "JFK", "dateTime": "2027-03-15T21:05:00.000-04:00", "terminal": "8"},
+        "arrival": {"locationCode": "DOH", "dateTime": "2027-03-16T17:00:00.000+03:00"},
+        "aircraftCode": "77W", "duration": 46500
+      },
+      "SEG-QR830-DOHBKK-2027-03-16-1935": {
+        "marketingAirlineCode": "QR", "marketingFlightNumber": "830", "operatingAirlineCode": "QR",
+        "departure": {"locationCode": "DOH", "dateTime": "2027-03-16T19:35:00.000+03:00"},
+        "arrival": {"locationCode": "BKK", "dateTime": "2027-03-17T06:15:00.000+07:00"},
+        "aircraftCode": "359", "duration": 24000
+      },
+      "SEG-QR702-JFKDOH-2027-03-15-1040": {
+        "marketingAirlineCode": "QR", "marketingFlightNumber": "702", "operatingAirlineCode": "QR",
+        "departure": {"locationCode": "JFK", "dateTime": "2027-03-15T10:40:00.000-04:00"},
+        "arrival": {"locationCode": "DOH", "dateTime": "2027-03-16T06:40:00.000+03:00"},
+        "aircraftCode": "388", "duration": 46800
+      },
+      "SEG-QR832-DOHBKK-2027-03-16-0810": {
+        "marketingAirlineCode": "QR", "marketingFlightNumber": "832", "operatingAirlineCode": "QR",
+        "departure": {"locationCode": "DOH", "dateTime": "2027-03-16T08:10:00.000+03:00"},
+        "arrival": {"locationCode": "BKK", "dateTime": "2027-03-16T18:50:00.000+07:00"},
+        "aircraftCode": "359", "duration": 24000
+      }
+    },
+    "fareFamilyWithServices": {
+      "BUSOFFPEAK": {"commercialFareFamily": "Business Off-Peak"},
+      "BUSFLEXI": {"commercialFareFamily": "Business Flexi"},
+      "ECOOFFPEAK": {"commercialFareFamily": "Economy Off-Peak"},
+      "ECOPEAK": {"commercialFareFamily": "Economy Peak"},
+      "MIXOFFPEAK": {"commercialFareFamily": "Off-Peak"}
+    },
+    "currency": {"USD": {"name": "US Dollar", "decimalPlaces": 2}},
+    "location": {
+      "JFK": {"type": "airport", "airportName": "John F Kennedy Intl", "cityCode": "NYC", "countryCode": "US"},
+      "DOH": {"type": "airport", "cityCode": "DOH", "countryCode": "QA"},
+      "BKK": {"type": "airport", "cityCode": "BKK", "countryCode": "TH"}
+    }
+  }
+}

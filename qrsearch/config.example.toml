@@ -1,0 +1,108 @@
+# qrsearch configuration.  `qrsearch init` copies this file to ./config.toml.
+#
+# Your Privilege Club password does NOT go here. Either log in by hand once with
+# `qrsearch login` (the browser profile remembers the session), or put
+# QR_USERNAME / QR_PASSWORD in the environment or in a .env file next to this
+# config so qrsearch can fill the form and log back in when the session expires.
+
+data_dir = "data"                 # database, browser profile, captures and reports
+
+[browser]
+channel = "chrome"                # use your installed Google Chrome ("" = Playwright's bundled Chromium)
+executable_path = ""              # explicit browser binary; overrides channel
+headless = false                  # Qatar's bot protection usually rejects headless browsers
+profile_dir = "browser-profile"   # relative to data_dir; keeps you logged in between runs
+
+[site]
+base_url = "https://www.qatarairways.com"
+# Advanced: login_url, member_check_url, award_calendar_url and search_url can be
+# overridden here if Qatar moves pages around (see README, "When the site changes").
+
+[search]
+mode = "auto"         # auto: replay the site's own API calls once learned, else load the booking page
+adults = 1            # passengers per search
+page_timeout_s = 60
+ui_every = 40         # in auto mode, still load the real booking page every N searches
+
+[rate_limit]
+# One account, one browser, human-ish pace. Faster is not better: aggressive
+# searching is the quickest way to get the account or IP blocked.
+min_delay_s = 8
+jitter_s = 7
+max_per_hour = 240
+max_per_day = 1500
+long_pause_every = 40
+long_pause_s = 120
+max_consecutive_errors = 6
+
+[index]
+# Refresh targets. When the rate limits can't keep up with them (likely for
+# big groups: `qrsearch plan` shows the numbers), the most overdue dates go
+# first, so near-term dates are still re-checked more often than far ones.
+booking_window_days = 355     # Qatar opens the schedule about 361 days out
+near_term_days = 21           # dates this close are re-checked more often...
+near_term_ttl_hours = 24      # ...every 24 hours
+offers_ttl_hours = 168        # all other dates weekly
+calendar_ttl_hours = 72
+use_calendar = true           # use the learned award calendar to skip dates with no award seats at all
+verify_per_day = 200          # end-to-end confirmations of stitched connections per day (verify = true)
+order = "date"                # "date": sweep every route day by day; "route": one route at a time
+min_connection_minutes = 60   # connection window used to stitch legs at the hub
+max_connection_minutes = 1440
+keep_raw = "latest"           # raw API responses kept for `qrsearch reparse`: latest | all | none
+
+[classify]
+# Qatar's 2026 award tiers: "Off-Peak" and "Peak" use saver pricing; "Flexi"
+# (formerly "Q2") costs twice the off-peak price. Labels win; unlabelled prices
+# are compared with the route's saver baseline.
+saver_patterns = ["off[-_ ]?peak", "peak", "saver", "classic", "privilege[-_ ]?deal", "\\bq1\\b"]
+flexi_patterns = ["flexi", "\\bq2\\b", "standard", "flexible"]
+saver_max_ratio = 1.6
+flexi_min_ratio = 1.8
+
+# Built-in regions: NORTH_AMERICA (alias NA), ASIA = EAST_ASIA + SOUTHEAST_ASIA +
+# SOUTH_ASIA + CENTRAL_ASIA, MIDDLE_EAST, EUROPE, AFRICA, OCEANIA, SOUTH_AMERICA.
+# `qrsearch regions` lists them. Add your own or override a built-in here; a
+# region may mix codes and other regions, and "-XXX" excludes.
+[regions]
+# FAVOURITES = ["BKK", "HKT", "SIN", "HKG", "NRT", "HND", "ICN", "MLE"]
+# ASIA_NO_PK = ["ASIA", "-KHI", "-LHE", "-ISB", "-PEW", "-MUX", "-SKT"]
+
+# Groups are what `qrsearch index` keeps indexed.
+#
+# mode = "legs": index Origin->DOH and DOH->Destination separately and stitch
+#   them into connections (about 10x fewer searches than every pair). With
+#   verify = true, dates where both legs show saver space are also searched
+#   end-to-end (e.g. JFK->BKK, nearest dates first, up to index.verify_per_day
+#   a day) to confirm they are bookable as one award and get the through price.
+# mode = "od": search every origin->destination pair directly.
+[[groups]]
+name = "na-asia"
+origins = ["NORTH_AMERICA"]
+destinations = ["ASIA"]
+mode = "legs"
+hub = "DOH"
+cabins = ["business"]           # economy, premium, business, first
+directions = "outbound"         # outbound | inbound | both
+verify = true
+# start = "2027-01-01"          # optional date range (default: today .. booking window)
+# end = "2027-06-30"
+
+# Another search, run with `qrsearch index --group us-europe`:
+# [[groups]]
+# name = "us-europe"
+# origins = ["JFK", "BOS", "IAD"]
+# destinations = ["EUROPE"]
+# mode = "od"
+# cabins = ["business"]
+# enabled = false               # disabled groups only run when named explicitly
+
+[notify]
+# Post newly opened saver space to a webhook while indexing:
+# an ntfy.sh topic URL, a Discord/Slack webhook, or any URL accepting JSON.
+webhook_url = ""
+kind = "ntfy"                   # ntfy | discord | slack | json
+cabins = ["business"]
+min_seats = 1
+# origins = ["JFK", "BOS"]      # optional filters (codes or regions)
+# destinations = ["SOUTHEAST_ASIA"]
