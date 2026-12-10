@@ -25,6 +25,14 @@ log = logging.getLogger(__name__)
 PROFILE_IN_USE = re.compile(r"ProcessSingleton|SingletonLock|profile (?:appears to be |is )?(?:already )?in use", re.I)
 
 
+def _quiet_driver_exit(loop: asyncio.AbstractEventLoop, context: dict[str, Any]) -> None:
+    # When the browser goes away (Ctrl-C, window closed), Playwright leaves this behind; it is not news.
+    exc = context.get("exception")
+    if exc is not None and "Connection closed while reading from the driver" in str(exc):
+        return
+    loop.default_exception_handler(context)
+
+
 def _first_line(exc: BaseException) -> str:
     lines = str(exc).strip().splitlines()
     return (lines[0] if lines else type(exc).__name__)[:300]
@@ -175,6 +183,7 @@ class Browser:
         b = self.cfg.browser
         profile = self.cfg.profile_path
         profile.mkdir(parents=True, exist_ok=True)
+        asyncio.get_running_loop().set_exception_handler(_quiet_driver_exit)
         self._pw = await async_playwright().start()
         kwargs: dict[str, Any] = dict(
             user_data_dir=str(profile),
@@ -222,13 +231,18 @@ class Browser:
                 f"Chrome and set [browser] channel = \"chrome\" in config.toml.\n({detail})")
 
     async def close(self) -> None:
+        # Ctrl-C also reaches Chrome and Playwright's driver, so either may already be gone.
         try:
             if self.context is not None:
                 await self.context.close()
-        finally:
+        except Exception as exc:
+            log.debug("Closing the browser: %s", _first_line(exc))
+        try:
             if self._pw is not None:
                 await self._pw.stop()
-            self.context = self.page = self._pw = None
+        except Exception as exc:
+            log.debug("Stopping Playwright: %s", _first_line(exc))
+        self.context = self.page = self._pw = None
 
     async def __aenter__(self) -> Browser:
         return await self.start()

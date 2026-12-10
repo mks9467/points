@@ -154,6 +154,10 @@ LOGIN_BODY = """<h1>Privilege Club login</h1>
   <label>Email or membership number <input type="email" name="username" autocomplete="username"></label>
   <label>Password <input type="password" name="password"></label>
   <button type="submit">Log in</button>
+</form>
+<form onsubmit="return false"><p>Or log in with a one-time code</p>
+  <label>Email <input type="email" id="otpLoginEmail" name="otpEmail"></label>
+  <button type="button">Send code</button>
 </form>"""
 
 MEMBER_BODY = """<h1>Welcome back</h1><p>Avios balance: 123,456</p><a href="/logout">Log out</a>"""
@@ -202,6 +206,7 @@ class MockQatar:
     def __init__(self) -> None:
         self.sessions: set[str] = set()
         self.blocked = False
+        self.after_login = "/en-us/Privilege-Club/postLogin/dashboardqrpcuser.html"  # where a login lands
         self.hits: dict[str, int] = {}
         self.server: ThreadingHTTPServer | None = None
         self.thread: threading.Thread | None = None
@@ -293,7 +298,7 @@ class MockQatar:
                     if form.get("username", [""])[0] == USERNAME and form.get("password", [""])[0] == PASSWORD:
                         token = secrets.token_hex(8)
                         mock.sessions.add(token)
-                        return self._redirect("/en-us/Privilege-Club/postLogin/dashboardqrpcuser.html",
+                        return self._redirect(mock.after_login,
                                               {"Set-Cookie": f"qrsession={token}; Path=/; HttpOnly"})
                     return self._redirect("/en/Privilege-Club/loginpage.html")
                 if path == "/dapi/public/bff/web/flight-search/flight-offers":

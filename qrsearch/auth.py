@@ -3,14 +3,16 @@
 The most reliable flow is a person logging in once in the visible browser
 window; the persistent profile then keeps the session. When QR_USERNAME /
 QR_PASSWORD are available the form is filled automatically (and refilled when
-the session expires during a long index run). One-time codes can be typed in
-the terminal or straight into the browser.
+the session expires during a long index run). One-time codes and captchas are
+typed in the browser window; qrsearch only watches for the login to finish.
 """
 
 from __future__ import annotations
 
 import asyncio
 import logging
+import sys
+import threading
 from typing import Any
 
 from .browser import Browser
@@ -112,12 +114,12 @@ async def login_state(page: Any, cfg: Config) -> str:
     """One of: in, form, otp, blocked, unknown."""
     if await page_blocked(page, cfg):
         return "blocked"
+    # The login page may also offer "log in with a one-time code": a password field or the
+    # login URL means the login form, whatever other fields the page shows.
+    if await first_visible(page, PASS_FIELDS) or on_login_page(page, cfg):
+        return "form"
     if await first_visible(page, OTP_FIELDS):
         return "otp"
-    if await first_visible(page, PASS_FIELDS):
-        return "form"
-    if on_login_page(page, cfg):
-        return "form"
     for text in cfg.site.logged_in_texts:
         try:
             loc = page.get_by_text(text, exact=False)
@@ -143,7 +145,7 @@ async def check_session(browser: Browser, cfg: Config) -> bool | None:
     await accept_consent(page)
     state = await login_state(page, cfg)
     if state == "blocked":
-        raise Blocked("Qatar's site returned an access-denied page; slow down and try again later.")
+        raise Blocked(BLOCKED_MESSAGE)
     if state == "in":
         return True
     if state in ("form", "otp"):
@@ -183,64 +185,99 @@ async def _fill_credentials(page: Any, username: str, password: str) -> None:
         await pass_el.press("Enter")
 
 
-async def _fill_otp(page: Any, code: str) -> None:
-    boxes = page.locator("input[inputmode='numeric'][maxlength='1']")
+BLOCKED_MESSAGE = "Qatar's site returned an access-denied page; slow down and try again later."
+_enter_queue: asyncio.Queue[str] | None = None
+
+
+def _enter_presses() -> asyncio.Queue[str] | None:
+    """Lines typed in the terminal, if it is one. A daemon thread reads them, so it never holds up exit."""
+    global _enter_queue
+    if _enter_queue is not None:
+        return _enter_queue
     try:
-        n = await boxes.count()
-    except Exception:
-        n = 0
-    if n >= len(code) > 1:
-        for i, ch in enumerate(code):
-            await boxes.nth(i).fill(ch)
-    else:
-        el = await first_visible(page, OTP_FIELDS)
-        if el is None:
-            log.warning("Could not find the one-time code field; type it in the browser window.")
-            return
-        await el.fill(code)
-    submit = await first_visible(page, SUBMIT)
-    if submit is not None:
-        await submit.click()
+        if sys.stdin is None or not sys.stdin.isatty():
+            return None
+    except Exception:  # replaced or closed stdin
+        return None
+    loop = asyncio.get_running_loop()
+    queue: asyncio.Queue[str] = asyncio.Queue()
+
+    def read() -> None:
+        try:
+            for line in sys.stdin:
+                loop.call_soon_threadsafe(queue.put_nowait, line)
+        except Exception:  # stdin closed or the loop is gone
+            pass
+
+    threading.Thread(target=read, name="qrsearch-stdin", daemon=True).start()
+    _enter_queue = queue
+    return queue
+
+
+async def _confirmed_by_person(browser: Browser, cfg: Config) -> bool:
+    """The person pressed Enter: check they really are logged in, without cutting a login short."""
+    state = await login_state(browser.page, cfg)
+    if state == "blocked":
+        raise Blocked(BLOCKED_MESSAGE)
+    if state in ("form", "otp"):
+        print("The Chrome window still shows the login page. Finish logging in there, then press Enter again.",
+              flush=True)
+        return False
+    ok = await check_session(browser, cfg)  # opens the member page
+    if ok is None:
+        print("Couldn't confirm the login from the member page; carrying on (the first search will tell).",
+              flush=True)
+        return True
+    if not ok:
+        print("The member page still shows you as logged out. Log in in the Chrome window, then press Enter.",
+              flush=True)
+    return ok
 
 
 async def login(browser: Browser, cfg: Config, creds: tuple[str, str] | None, *, interactive: bool = True,
-                timeout_s: float = 300) -> bool:
+                timeout_s: float | None = None) -> bool:
     page = browser.page
     await page.goto(cfg.url("login_url"), wait_until="domcontentloaded")
     await asyncio.sleep(2)
     await accept_consent(page)
     state = await login_state(page, cfg)
     if state == "blocked":
-        raise Blocked("Qatar's site returned an access-denied page; slow down and try again later.")
+        raise Blocked(BLOCKED_MESSAGE)
     if state == "in":
         return True
     if creds:
         await _fill_credentials(page, *creds)
     elif not interactive:
         return False
+    if timeout_s is None:
+        timeout_s = 900 if interactive else 120
+    presses = _enter_presses() if interactive else None
     if interactive:
-        print("Finish logging in to Privilege Club in the browser window (password, one-time code, captcha).\n"
-              "qrsearch continues by itself as soon as you are logged in...", flush=True)
+        print("Log in to Privilege Club in the Chrome window, and type any one-time code Qatar sends you there.\n"
+              "qrsearch carries on by itself once you are logged in"
+              + (" (or press Enter here when you are)" if presses is not None else "")
+              + f". Waiting up to {timeout_s / 60:.0f} minutes...", flush=True)
     loop = asyncio.get_running_loop()
     deadline = loop.time() + timeout_s
-    otp_asked = False
     while loop.time() < deadline:
-        await asyncio.sleep(2)
+        if presses is None:
+            await asyncio.sleep(2)
+        else:
+            try:
+                await asyncio.wait_for(presses.get(), timeout=2)
+            except TimeoutError:
+                pass
+            else:
+                if await _confirmed_by_person(browser, cfg):
+                    return True
+                continue
         state = await login_state(page, cfg)
         if state == "in":
             return True
         if state == "blocked":
-            raise Blocked("Qatar's site returned an access-denied page; slow down and try again later.")
-        if state == "otp":
-            if not interactive:
-                log.warning("Login needs a one-time code; run `qrsearch login` to finish it.")
-                return False
-            if not otp_asked:
-                otp_asked = True
-                code = (await asyncio.to_thread(
-                    input, "One-time code from Qatar (or just press Enter and type it in the browser): ")).strip()
-                if code:
-                    await _fill_otp(page, code)
+            raise Blocked(BLOCKED_MESSAGE)
+    if not interactive:
+        log.warning("Automatic login did not finish (Qatar may want a one-time code); run `qrsearch login`.")
     return bool(await check_session(browser, cfg))
 
 

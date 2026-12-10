@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import asyncio
+import io
 import os
+import sys
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -91,6 +93,7 @@ def setup(tmp_path, mock, monkeypatch):
     monkeypatch.setenv("QR_PASSWORD", PASSWORD)
     mock.sessions.clear()
     mock.blocked = False
+    monkeypatch.setattr(mock, "after_login", mock.after_login)
 
     def make(start: date | None = None, days: int = 7, extra: str = ""):
         start = start or TODAY + timedelta(days=20)
@@ -214,6 +217,83 @@ def check_report(path: Path, n_rows: int) -> None:
         page.select_option("#theme", "dark")
         assert not errors, errors
         browser.close()
+
+
+def test_person_logs_in_while_login_waits(setup, mock, capsys):
+    # The login page also offers "log in with a one-time code" (a visible OTP-ish field):
+    # that must not be taken for a code prompt. qrsearch waits while the person logs in.
+    cfg, _path, _db = setup()
+
+    async def person(page):
+        await asyncio.sleep(6)  # people take a while: qrsearch checks the page several times meanwhile
+        await page.fill("input[name=username]", USERNAME)
+        await page.fill("input[name=password]", PASSWORD)
+        await page.click("button[type=submit]")
+
+    async def run():
+        async with Browser(cfg) as browser:
+            assert await auth.login_state(browser.page, cfg) == "unknown"  # about:blank
+            helper = asyncio.create_task(person(browser.page))
+            ok = await auth.login(browser, cfg, None, interactive=True, timeout_s=60)
+            await helper
+            return ok, await auth.check_session(browser, cfg)
+
+    assert asyncio.run(run()) == (True, True)
+    out = capsys.readouterr().out
+    assert "Log in to Privilege Club in the Chrome window" in out and "code from Qatar" not in out
+
+
+def test_enter_confirms_a_login_the_page_cannot_show(setup, mock, monkeypatch, capsys):
+    # After logging in, the site lands on a page that says nothing about the login; the person
+    # presses Enter in the terminal. An Enter pressed too early must not cut the login short.
+    cfg, _path, _db = setup()
+    mock.after_login = "/"
+    read_fd, write_fd = os.pipe()
+
+    class Terminal(io.TextIOWrapper):
+        def isatty(self) -> bool:
+            return True
+
+    monkeypatch.setattr(sys, "stdin", Terminal(io.BufferedReader(io.FileIO(read_fd, "r"))))
+    monkeypatch.setattr(auth, "_enter_queue", None)
+
+    async def person(page):
+        await asyncio.sleep(3)
+        os.write(write_fd, b"\n")  # too early: still on the login page
+        await asyncio.sleep(1)
+        await page.fill("input[name=username]", USERNAME)
+        await page.fill("input[name=password]", PASSWORD)
+        await page.click("button[type=submit]")
+        await page.wait_for_url(mock.base_url + "/")
+        await asyncio.sleep(3)
+        os.write(write_fd, b"\n")
+
+    async def run():
+        async with Browser(cfg) as browser:
+            helper = asyncio.create_task(person(browser.page))
+            ok = await auth.login(browser, cfg, None, interactive=True, timeout_s=60)
+            await helper
+            return ok
+
+    try:
+        assert asyncio.run(run()) is True
+    finally:
+        os.close(write_fd)
+    out = capsys.readouterr().out
+    assert "press Enter here when you are" in out
+    assert out.count("still shows the login page") == 1
+
+
+def test_closing_after_the_browser_is_gone(setup):
+    # Ctrl-C also stops Chrome and Playwright's driver; closing afterwards must stay quiet.
+    cfg, _path, _db = setup()
+
+    async def run():
+        browser = await Browser(cfg).start()
+        await browser._pw.stop()
+        await browser.close()
+
+    asyncio.run(run())
 
 
 def test_relogin_when_session_expires(setup, mock):
