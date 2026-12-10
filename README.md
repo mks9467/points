@@ -15,14 +15,19 @@ qrsearch find --from NA --to SOUTHEAST_ASIA --start 2027-03-01 --end 2027-03-31 
 
 > [!WARNING]
 > **Read this first.**
+> - **It can't log in to the live site right now (tested December 2026).** Qatar's login page
+>   checks visitors with Akamai bot detection (alongside Cloudflare and reCAPTCHA). Akamai flags
+>   the browser that qrsearch controls, and the page then silently withholds the login: you click
+>   "Log in", the page greys out and nothing else happens. qrsearch does not try to get around
+>   bot protection, so until Qatar's login accepts it, it can't log in or search.
 > - Automated searching may break Qatar Airways' terms of use. Your Privilege Club account and
 >   your IP address could be restricted or closed. You use this tool at your own risk. It runs
 >   at a slow, human pace by default (about 1,500 searches a day, with breaks), it does not try
 >   to hide that it is automated, and it stops when the site starts refusing it. Don't raise the
 >   limits much.
 > - This project has nothing to do with Qatar Airways.
-> - It was built and tested against a mock copy of the booking flow, not the live site, which
->   could not be reached from where it was written. Run the sanity checks under
+> - Its searching was built and tested against a mock copy of the booking flow, because the live
+>   site's search couldn't be tested past the blocked login. Run the sanity checks under
 >   [First run](#first-run) before you trust the index. The site's internal requests change
 >   from time to time; see [When results look wrong](#when-results-look-wrong).
 > - Award space changes all the time. Always re-check on qatarairways.com before you transfer
