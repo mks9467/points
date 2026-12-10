@@ -65,7 +65,11 @@ qrsearch find --from NA --to SOUTHEAST_ASIA --start 2027-03-01 --end 2027-03-31 
 
 ## Install
 
-You need Python 3.11 or newer, and Google Chrome (or Playwright's Chromium).
+You need Python 3.11 or newer, and Google Chrome (or Playwright's Chromium). Check your Python
+with `python3 --version`. On a Mac, the built-in `python3` is usually 3.9, which is too old (pip
+then fails with `File "setup.py" or "setup.cfg" not found`). Install Python 3.13 from
+[python.org](https://www.python.org/downloads/macos/) or with Homebrew (`brew install python@3.13`),
+and use `python3.13` instead of `python3` below.
 
 ```bash
 git clone https://github.com/mks9467/points.git
