@@ -21,6 +21,14 @@ from .config import Config
 
 log = logging.getLogger(__name__)
 
+# Chrome refuses a profile that another browser process holds.
+PROFILE_IN_USE = re.compile(r"ProcessSingleton|SingletonLock|profile (?:appears to be |is )?(?:already )?in use", re.I)
+
+
+def _first_line(exc: BaseException) -> str:
+    lines = str(exc).strip().splitlines()
+    return (lines[0] if lines else type(exc).__name__)[:300]
+
 
 @dataclass
 class Exchange:
@@ -183,18 +191,35 @@ class Browser:
         try:
             self.context = await self._pw.chromium.launch_persistent_context(**kwargs)
         except Exception as exc:
-            if "channel" not in kwargs:
+            if "channel" not in kwargs or PROFILE_IN_USE.search(str(exc)):
                 await self._pw.stop()
-                raise
-            log.warning("Could not start browser channel %r (%s); using Playwright's Chromium instead "
-                        "(run `playwright install chromium` if that fails too).", b.channel,
-                        str(exc).strip().splitlines()[0][:200])
+                raise SystemExit(self._launch_help(exc)) from exc
+            log.warning("Could not start browser channel %r (%s); trying Playwright's Chromium instead.",
+                        b.channel, _first_line(exc))
             kwargs.pop("channel")
-            self.context = await self._pw.chromium.launch_persistent_context(**kwargs)
+            try:
+                self.context = await self._pw.chromium.launch_persistent_context(**kwargs)
+            except Exception as exc2:
+                await self._pw.stop()
+                raise SystemExit(self._launch_help(exc2, tried_channel=b.channel)) from exc2
         self.recorder.attach(self.context)
         self.page = self.context.pages[0] if self.context.pages else await self.context.new_page()
         self.page.set_default_timeout(self.cfg.search.page_timeout_s * 1000)
         return self
+
+    def _launch_help(self, exc: BaseException, tried_channel: str = "") -> str:
+        b = self.cfg.browser
+        if PROFILE_IN_USE.search(str(exc)):
+            return (f"The browser profile {self.cfg.profile_path} is already in use. Is another qrsearch command "
+                    "still running? Stop it (or close that browser window) and try again.")
+        detail = _first_line(exc)
+        if b.executable_path:
+            return f"Could not start the browser at {b.executable_path} ([browser] executable_path): {detail}"
+        if tried_channel:
+            return (f"Could not start Google Chrome ([browser] channel = {tried_channel!r}) or Playwright's "
+                    f"Chromium. Install Google Chrome, or run `playwright install chromium`.\n({detail})")
+        return ("Could not start Playwright's Chromium. Run `playwright install chromium`, or install Google "
+                f"Chrome and set [browser] channel = \"chrome\" in config.toml.\n({detail})")
 
     async def close(self) -> None:
         try:
